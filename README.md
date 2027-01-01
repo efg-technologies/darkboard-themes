@@ -62,8 +62,7 @@ To install by hand, copy `colors/darkboard.vim` to `~/.vim/colors/` or `~/.confi
 
 ## Install for iTerm2
 
-> [!NOTE]
-> The preset's format and color values are checked, but nobody has opened it in iTerm2 yet. If something looks wrong, please open an issue.
+> **Note:** The preset's format and color values are checked, but nobody has opened it in iTerm2 yet. If something looks wrong, please open an issue.
 
 1. Download [`Darkboard.itermcolors`](https://raw.githubusercontent.com/efg-technologies/darkboard-themes/main/iterm2/Darkboard.itermcolors).
 2. In iTerm2, open **Settings > Profiles > Colors**.
@@ -165,7 +164,7 @@ python3 docs/compare.py   # redraw the comparison images (needs Chromium and the
 
 Do not edit `colors/`, `ghostty/`, `iterm2/`, `orca/`, `tmux/` or `vscode/` by hand.
 
-The `publisher` in `package.json` is a placeholder. It has to be replaced with a registered publisher ID before the extension can go to the VS Code Marketplace.
+The `publisher` in `package.json` is the ID planned for the VS Code Marketplace. It is not registered yet.
 
 ## License
 

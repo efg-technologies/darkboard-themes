@@ -62,8 +62,7 @@ colorscheme darkboard
 
 ## iTerm2 に入れる
 
-> [!NOTE]
-> ファイルの形式と色の値は検査しましたが、iTerm2 の実機ではまだ確かめていません。表示がおかしいときは、issue で知らせてください。
+> **注意：** ファイルの形式と色の値は検査しましたが、iTerm2 の実機ではまだ確かめていません。表示がおかしいときは、issue で知らせてください。
 
 1. [`Darkboard.itermcolors`](https://raw.githubusercontent.com/efg-technologies/darkboard-themes/main/iterm2/Darkboard.itermcolors) をダウンロードします。
 2. iTerm2 で **Settings > Profiles > Colors** を開きます。
@@ -165,7 +164,7 @@ python3 docs/compare.py   # 比較画像を描き直す（Chromium と Noto CJK 
 
 `colors/`、`ghostty/`、`iterm2/`、`orca/`、`tmux/`、`vscode/` は直接編集しません。
 
-`package.json` の `publisher` は仮の値です。VS Code の公式ストアに出す前に、登録した発行者 ID に替える必要があります。
+`package.json` の `publisher` は、VS Code の公式ストアで使う予定の ID です。まだ登録していません。
 
 ## ライセンス
 
