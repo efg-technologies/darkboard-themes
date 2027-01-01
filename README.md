@@ -4,9 +4,9 @@
 
 *Quiet when all is well. Color only where a person must act.* [English below](#english)
 
-![左が v3、右が新しい版。右は「あなたの番」と「重大エラー」だけに色が付く](docs/compare.png)
+![左が v3、右が新しい版。左は「重大エラー」の定義がなく、ほかの状態すべてに色が付く。右は「あなたの番」と「重大エラー」だけに色が付く](docs/compare.png)
 
-左は前の版（v3）、右がこの版です。見本は架空のデータです。左の進行中・待機・Merged への色の割り当ては、v3 の色から推定しました。
+左は前の版（v3）、右がこの版です。見本は架空のデータです。v3 では、あなたの番が赤、進行中が黄、待機が緑、Merged が紫、完了が青緑（不透明度 .15）でした。重大エラー専用の色はありませんでした。
 
 ## 原則
 
@@ -108,6 +108,8 @@ python3 docs/compare.py   # 比較画像を描き直す（Chromium と Noto CJK 
 ## English
 
 Color themes for Vim / Neovim, Orca and Ghostty.
+
+The image above shows the previous version (v3) on the left and this one on the right, with made-up data. In v3, your turn was red, in progress yellow, waiting green, merged purple, and done teal at 15% opacity. It had no color for critical errors.
 
 ### Principles
 

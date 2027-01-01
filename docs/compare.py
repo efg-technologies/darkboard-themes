@@ -15,14 +15,13 @@ NEW = json.loads((ROOT / "palette.json").read_text())
 V3 = json.loads(json.dumps(NEW))
 V3["gray"].update(dim="#75777a", muted="#969896")
 V3["diff"].update(add_strong="#24561a", delete_strong="#762022")
-# Which v3 color stood for which state is our reading of v3; "done" was text at opacity .15.
-STATES = [  # label, v3 color, new mark, new state color
-    ("あなたの番", "#f0c674", "●", "amber"),
-    ("重大エラー", "#ff5c62", "▲", "red"),
-    ("進行中", "#58aefb", "◐", None),
-    ("待機", "#8abeb7", "○", None),
+STATES = [  # label, v3 color (None: v3 had no such state), new mark, new state color
+    ("あなたの番", "#ff5c62", "●", "amber"),
+    ("重大エラー", None, "▲", "red"),
+    ("進行中", "#f0c674", "◐", None),
+    ("待機", "#b5bd68", "○", None),
     ("Merged", "#b294bb", "◆", None),
-    ("完了", "", "✓", None),
+    ("完了", "#8abeb7", "✓", None),
 ]
 CODE = """{muted:# 注文を3回まで送る}
 {keyword:def} {function:send}({variable:order}: {type:Order}):
@@ -50,10 +49,11 @@ def column(p, title, v3):
         color = old if v3 else p["state"].get(state)
         if color:
             sign = "●" if v3 else mark
-            states += (f'<p><b class=pill style="background:{mix(color, g["ground"], .22)}">'
+            fade = ' style="opacity:.15"' if v3 and label == "完了" else ""  # as v3 drew it
+            states += (f'<p{fade}><b class=pill style="background:{mix(color, g["ground"], .22)}">'
                        f'<i style="color:{color}">{sign}</i> {label}</b></p>')
         elif v3:
-            states += f'<p style="opacity:.15"><i>●</i> {label}</p>'
+            states += f'<p class=none>{label}：定義なし</p>'
         else:
             states += f'<p style="color:{g["muted"]}"><i>{mark}</i> {label}</p>'
     diff = "".join(f'<div style="background:{bg}">{paint(t)}</div>' for bg, t in (
@@ -73,6 +73,7 @@ CSS = """*{margin:0;box-sizing:border-box}body{display:flex;gap:8px;background:#
 font:30px/1.5 'Noto Sans CJK JP',sans-serif}section{flex:1;padding:28px 24px;min-width:0}
 h1{font-size:40px;color:#fff}h2{font-size:26px;color:#c5c8c6;margin:26px 0 8px;
 border-bottom:2px solid #4e5052}p{margin:8px 0}i{font-style:normal;display:inline-block;width:36px}
+.none{color:#c5c8c6;outline:2px dashed #75777a;padding:0 12px;width:max-content}
 .pill{color:#fff;border-radius:30px;padding:3px 20px 3px 12px}pre{font:29px/1.5 'Noto Sans Mono CJK JP',
 monospace}u{text-decoration:none}pre div{padding:2px 6px}"""
 HEIGHT = 1270
