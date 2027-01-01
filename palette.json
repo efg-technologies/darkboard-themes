@@ -1,0 +1,41 @@
+{
+  "name": "Darkboard",
+  "gray": {
+    "ground": "#1d1f21",
+    "surface": "#282a2c",
+    "selection": "#393b3d",
+    "border": "#3d3f41",
+    "rule": "#4e5052",
+    "dim": "#848688",
+    "muted": "#a6a8aa",
+    "text": "#c5c8c6",
+    "focus": "#f0f0f0",
+    "white": "#ffffff"
+  },
+  "state": {
+    "red": "#ff5c62",
+    "amber": "#f0c674"
+  },
+  "pill": {
+    "red": "#4f2c2f",
+    "amber": "#4b4433"
+  },
+  "code": {
+    "keyword": "#c3a4e8",
+    "string": "#8ecfa4",
+    "function": "#7ec6e6",
+    "number": "#e69dc6",
+    "type": "#a0b6ef",
+    "variable": "#7ecfc9"
+  },
+  "diff": {
+    "add": "#192e16",
+    "add_strong": "#1f4517",
+    "delete": "#3e1416",
+    "delete_strong": "#632221"
+  },
+  "ansi": {
+    "black": "#000000",
+    "red": "#ce6867"
+  }
+}

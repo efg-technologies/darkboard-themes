@@ -1,0 +1,15 @@
+{
+  "manifestVersion": 2,
+  "id": "darkboard-themes",
+  "name": "Darkboard",
+  "version": "0.1.0",
+  "description": "Quiet when all is well; color only where a person must act.",
+  "license": "MIT",
+  "repository": "https://github.com/efg-technologies/darkboard-themes",
+  "engines": { "orca": ">=1.4.328" },
+  "execution": "data",
+  "contributes": {
+    "themes": [{ "id": "darkboard", "title": "Darkboard", "path": "orca/theme.json" }],
+    "terminalThemes": [{ "id": "darkboard", "title": "Darkboard", "path": "orca/terminal.json" }]
+  }
+}

@@ -1,0 +1,23 @@
+# Generated from palette.json by build.py. Do not edit.
+palette = 0=#000000
+palette = 1=#ce6867
+palette = 2=#8ecfa4
+palette = 3=#f0c674
+palette = 4=#7ec6e6
+palette = 5=#c3a4e8
+palette = 6=#7ecfc9
+palette = 7=#ffffff
+palette = 8=#a6a8aa
+palette = 9=#ce6867
+palette = 10=#8ecfa4
+palette = 11=#f0c674
+palette = 12=#7ec6e6
+palette = 13=#c3a4e8
+palette = 14=#7ecfc9
+palette = 15=#ffffff
+background = #1d1f21
+foreground = #c5c8c6
+cursor-color = #f0f0f0
+cursor-text = #1d1f21
+selection-background = #393b3d
+selection-foreground = #ffffff
