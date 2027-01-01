@@ -7,6 +7,7 @@
 import itertools
 import json
 import math
+import plistlib
 import re
 import sys
 from pathlib import Path
@@ -50,6 +51,14 @@ def chroma(h):
 def mix(over, base, ratio):
     return "#" + "".join(f"{round(a * ratio + b * (1 - ratio)):02x}"
                          for a, b in zip(rgb(over), rgb(base)))
+
+
+def overlay(target, base):
+    """Smallest translucent color that draws `target` on top of `base`."""
+    for alpha in range(1, 256):
+        c = [(t - b * (1 - alpha / 255)) * 255 / alpha for t, b in zip(rgb(target), rgb(base))]
+        if all(-.5 < x < 255.5 for x in c):
+            return "#" + "".join(f"{min(255, max(0, round(x))):02x}" for x in c) + f"{alpha:02x}"
 
 
 H1 = mix(C["keyword"], G["ground"], .22)
@@ -149,6 +158,408 @@ def orca_theme():
                "settings": {"foreground": c, **({"fontStyle": f} if f else {})}}
               for s, c, f in SCOPES]
     return dump({"schemaVersion": 1, "base": "dark", "tokens": t, "tokenColors": tokens})
+
+
+# --- VS Code ------------------------------------------------------------------
+VSCODE = {
+    G["ground"]: """
+        editor.background editorGutter.background editorPane.background terminal.background
+        tab.activeBackground tab.unfocusedActiveBackground breadcrumb.background
+        editorStickyScroll.background peekViewEditor.background peekViewEditorGutter.background
+        peekViewEditorStickyScroll.background panel.background panelStickyScroll.background
+        notebook.editorBackground button.foreground extensionButton.foreground
+        extensionButton.prominentForeground badge.foreground activityBarBadge.foreground
+        panelTitleBadge.foreground terminalCursor.background editorCursor.background
+        editorMultiCursor.primary.background editorMultiCursor.secondary.background
+        profileBadge.foreground welcomePage.background walkThrough.embeddedEditorBackground
+        multiDiffEditor.background multiDiffEditor.headerBackground
+        scmGraph.historyItemHoverLabelForeground agentsCIBanner.buttonForeground
+        activityErrorBadge.foreground activityWarningBadge.foreground
+        testing.message.error.badgeForeground""",
+    G["surface"]: """
+        activityBar.background activityBarTop.background sideBar.background
+        sideBarSectionHeader.background sideBarTitle.background sideBarStickyScroll.background
+        titleBar.activeBackground titleBar.inactiveBackground statusBar.background
+        statusBar.noFolderBackground statusBar.debuggingBackground tab.inactiveBackground
+        tab.unfocusedInactiveBackground editorGroupHeader.tabsBackground
+        editorGroupHeader.noTabsBackground dropdown.background dropdown.listBackground
+        input.background checkbox.background menu.background editorWidget.background
+        editorHoverWidget.background editorHoverWidget.statusBarBackground
+        editorSuggestWidget.background debugToolBar.background debugExceptionWidget.background
+        notifications.background notificationCenterHeader.background quickInput.background
+        quickInputTitle.background peekViewResult.background peekViewTitle.background
+        textBlockQuote.background textCodeBlock.background textPreformat.background
+        breadcrumbPicker.background keybindingLabel.background
+        settings.textInputBackground settings.numberInputBackground settings.dropdownBackground
+        settings.checkboxBackground welcomePage.tileBackground banner.background
+        commandCenter.background editorInlayHint.background editorInlayHint.typeBackground
+        editorInlayHint.parameterBackground editorMarkerNavigation.background
+        notebook.cellEditorBackground diffEditor.unchangedRegionBackground chat.requestBackground
+        chat.slashCommandBackground chat.avatarBackground inlineChat.background
+        interactive.activeCodeBorder inputValidation.infoBackground button.secondaryBackground""",
+    G["selection"]: """
+        list.activeSelectionBackground list.inactiveSelectionBackground list.focusBackground
+        editorSuggestWidget.selectedBackground quickInputList.focusBackground
+        menu.selectionBackground menubar.selectionBackground peekViewResult.selectionBackground
+        editor.selectionBackground terminal.selectionBackground selection.background
+        statusBarItem.hoverBackground statusBarItem.activeBackground
+        statusBarItem.remoteBackground statusBarItem.remoteHoverBackground
+        statusBarItem.prominentBackground statusBarItem.prominentHoverBackground
+        statusBarItem.offlineBackground statusBarItem.offlineHoverBackground
+        statusBarItem.compactHoverBackground list.dropBackground button.secondaryHoverBackground
+        inputOption.activeBackground toolbar.activeBackground
+        commandCenter.activeBackground tab.selectedBackground radio.activeBackground
+        extensionButton.hoverBackground extensionBadge.remoteBackground
+        welcomePage.tileHoverBackground notebook.selectedCellBackground""",
+    G["border"]: """
+        activityBar.border sideBar.border sideBarSectionHeader.border panel.border titleBar.border
+        statusBar.border statusBar.debuggingBorder statusBar.noFolderBorder tab.border
+        editorGroup.border editorGroupHeader.tabsBorder editorGroupHeader.border menu.border
+        menu.separatorBackground notifications.border notificationCenter.border
+        notificationToast.border widget.border editorWidget.border editorHoverWidget.border
+        editorSuggestWidget.border pickerGroup.border textBlockQuote.border
+        textSeparator.foreground tree.inactiveIndentGuidesStroke editorIndentGuide.background1
+        editorRuler.foreground editorOverviewRuler.border settings.headerBorder
+        settings.sashBorder keybindingLabel.border keybindingLabel.bottomBorder
+        terminal.border terminal.tab.activeBorder welcomePage.tileBorder chat.requestBorder
+        debugToolBar.border debugExceptionWidget.border notebook.cellBorderColor
+        sideBySideEditor.horizontalBorder sideBySideEditor.verticalBorder multiDiffEditor.border
+        editorUnnecessaryCode.border inlineChat.border commandCenter.inactiveBorder
+         panelSection.border
+        panelSectionHeader.border editorStickyScroll.border sideBarActivityBarTop.border""",
+    G["rule"]: """
+        input.border dropdown.border checkbox.border settings.textInputBorder
+        settings.numberInputBorder settings.dropdownBorder settings.checkboxBorder
+        commandCenter.border tree.indentGuidesStroke peekView.border
+        panelInput.border radio.inactiveBorder interactive.inactiveCodeBorder
+        inlineChatInput.border editorBracketPairGuide.background1
+        editorBracketPairGuide.background2 editorBracketPairGuide.background3
+        editorBracketPairGuide.background4 editorBracketPairGuide.background5
+        editorBracketPairGuide.background6""",
+    G["dim"]: """
+        editorWhitespace.foreground editorIndentGuide.activeBackground1 editorBracketMatch.border
+        editorGutter.addedBackground editorGutter.modifiedBackground
+        editorGutter.deletedBackground editorGutter.addedSecondaryBackground
+        editorGutter.modifiedSecondaryBackground editorGutter.deletedSecondaryBackground
+        minimapGutter.addedBackground minimapGutter.modifiedBackground
+        minimapGutter.deletedBackground editorOverviewRuler.addedForeground
+        editorOverviewRuler.modifiedForeground editorOverviewRuler.deletedForeground
+        editorOverviewRuler.infoForeground editorOverviewRuler.findMatchForeground
+        editorOverviewRuler.rangeHighlightForeground
+        editorOverviewRuler.selectionHighlightForeground
+        editorOverviewRuler.wordHighlightForeground
+        editorOverviewRuler.wordHighlightStrongForeground
+        editorOverviewRuler.wordHighlightTextForeground
+        editorOverviewRuler.bracketMatchForeground editorOverviewRuler.commonContentForeground
+        editorOverviewRuler.currentContentForeground editorOverviewRuler.incomingContentForeground
+        editorOverviewRuler.inlineChatInserted editorOverviewRuler.inlineChatRemoved
+        diffEditorOverview.insertedForeground diffEditorOverview.removedForeground
+        minimap.findMatchHighlight minimap.selectionHighlight
+        minimap.selectionOccurrenceHighlight minimap.infoHighlight minimap.chatEditHighlight
+        mergeEditor.conflict.handledFocused.border mergeEditor.conflict.handledUnfocused.border
+        mergeEditor.conflict.handled.minimapOverViewRuler mergeEditor.conflictingLines.background
+        terminalCommandDecoration.defaultBackground terminalOverviewRuler.findMatchForeground
+        terminalOverviewRuler.cursorForeground terminalOverviewRuler.border
+        inputValidation.infoBorder sash.hoverBorder settings.modifiedItemIndicator
+        editorGroup.dropIntoPromptBorder editorLightBulb.foreground
+        editorLightBulbAutoFix.foreground editorLightBulbAi.foreground
+        diffEditor.move.border diffEditor.moveActive.border
+        testing.coveredGutterBackground editorUnicodeHighlight.border
+        listFilterWidget.noMatchesOutline tab.activeModifiedBorder tab.inactiveModifiedBorder
+        tab.unfocusedActiveModifiedBorder tab.unfocusedInactiveModifiedBorder
+        chat.sessionStateIndicator.inProgressBorder editorCommentsWidget.rangeBorder
+        inlineEdit.modifiedBorder inlineEdit.originalBorder
+        inlineEdit.tabWillAcceptModifiedBorder inlineEdit.tabWillAcceptOriginalBorder
+          debugConsoleInputIcon.foreground""",
+    G["muted"]: """
+        descriptionForeground disabledForeground activityBar.inactiveForeground
+        activityBarTop.inactiveForeground tab.inactiveForeground
+        tab.unfocusedInactiveForeground panelTitle.inactiveForeground
+        titleBar.inactiveForeground editorLineNumber.foreground editorCodeLens.foreground
+        editorInlayHint.foreground editorInlayHint.typeForeground
+        editorInlayHint.parameterForeground editorGhostText.foreground
+        input.placeholderForeground inlineChatInput.placeholderForeground
+        breadcrumb.foreground gitDecoration.ignoredResourceForeground editorInfo.foreground
+        editorHint.foreground problemsInfoIcon.foreground notificationsInfoIcon.foreground
+        badge.background activityBarBadge.background panelTitleBadge.background
+        profileBadge.background progressBar.background peekViewTitleDescription.foreground
+        peekViewResult.lineForeground textPreformat.border testing.iconPassed
+        testing.iconPassed.retired testing.iconQueued testing.iconQueued.retired
+        testing.iconUnset testing.iconUnset.retired testing.iconSkipped
+        testing.iconSkipped.retired testing.message.info.decorationForeground
+        diffEditor.unchangedRegionForeground debugConsole.sourceForeground
+        debugConsole.infoForeground debugTokenExpression.type list.deemphasizedForeground
+        terminalCommandDecoration.successBackground terminal.initialHintForeground
+        search.resultsInfoForeground notebookStatusSuccessIcon.foreground
+        notebookStatusRunningIcon.foreground extensionIcon.starForeground
+        extensionIcon.verifiedForeground extensionIcon.preReleaseForeground
+        extensionIcon.sponsorForeground extensionIcon.privateForeground
+        editorGroup.dropIntoPromptForeground ports.iconRunningProcessForeground
+         scmGraph.historyItemRefColor
+        commentsView.resolvedIcon editorCommentsWidget.resolvedBorder
+        scmGraph.historyItemRemoteRefColor scmGraph.historyItemBaseRefColor
+        scmGraph.historyItemHoverDefaultLabelForeground charts.lines editorWatermark.foreground mcpIcon.starForeground
+        chat.workingProgressInsidersIconForeground chat.workingProgressStableIconForeground
+        editor.inlineValuesForeground
+        markdownAlert.note.foreground markdownAlert.tip.foreground
+        markdownAlert.important.foreground """,
+    G["text"]: """
+        foreground icon.foreground editor.foreground terminal.foreground sideBar.foreground
+        sideBarTitle.foreground sideBarSectionHeader.foreground activityBar.foreground
+        activityBarTop.foreground statusBar.foreground statusBar.noFolderForeground
+        statusBar.debuggingForeground titleBar.activeForeground dropdown.foreground
+        input.foreground checkbox.foreground menu.foreground editorWidget.foreground
+        editorHoverWidget.foreground editorSuggestWidget.foreground notifications.foreground
+        notificationCenterHeader.foreground quickInput.foreground peekViewResult.fileForeground
+        peekViewTitleLabel.foreground keybindingLabel.foreground settings.textInputForeground
+        settings.numberInputForeground settings.dropdownForeground settings.checkboxForeground
+        commandCenter.foreground banner.foreground button.background extensionButton.background
+        extensionButton.prominentBackground button.secondaryForeground pickerGroup.foreground
+        gitDecoration.addedResourceForeground gitDecoration.modifiedResourceForeground
+        gitDecoration.deletedResourceForeground gitDecoration.renamedResourceForeground
+        gitDecoration.untrackedResourceForeground gitDecoration.stageModifiedResourceForeground
+        gitDecoration.stageDeletedResourceForeground gitDecoration.submoduleResourceForeground
+        editorBracketHighlight.foreground1 editorBracketHighlight.foreground2
+        editorBracketHighlight.foreground3 editorBracketHighlight.foreground4
+        editorBracketHighlight.foreground5 editorBracketHighlight.foreground6
+        inputValidation.infoForeground banner.iconForeground
+        debugIcon.startForeground debugIcon.stopForeground debugIcon.pauseForeground
+        debugIcon.continueForeground debugIcon.restartForeground debugIcon.disconnectForeground
+        debugIcon.stepOverForeground debugIcon.stepIntoForeground debugIcon.stepOutForeground
+        debugIcon.stepBackForeground debugIcon.breakpointForeground
+        debugIcon.breakpointUnverifiedForeground debugIcon.breakpointDisabledForeground
+        debugIcon.breakpointCurrentStackframeForeground debugIcon.breakpointStackframeForeground
+        testing.runAction testing.uncoveredGutterBackground
+        agentsCIBanner.buttonBackground chat.sessionStateIndicator.unvisitedBorder
+        debugView.exceptionLabelForeground debugTokenExpression.value debugTokenExpression.name
+        debugView.valueChangedHighlight chat.avatarForeground chat.slashCommandForeground
+        chat.editedFileForeground chat.linesAddedForeground chat.linesRemovedForeground
+        inlineChat.foreground charts.foreground
+        scmGraph.historyItemHoverAdditionsForeground scmGraph.historyItemHoverDeletionsForeground
+        symbolIcon.arrayForeground symbolIcon.booleanForeground symbolIcon.classForeground
+        symbolIcon.colorForeground symbolIcon.constantForeground
+        symbolIcon.constructorForeground symbolIcon.enumeratorForeground
+        symbolIcon.enumeratorMemberForeground symbolIcon.eventForeground
+        symbolIcon.fieldForeground symbolIcon.fileForeground symbolIcon.folderForeground
+        symbolIcon.functionForeground symbolIcon.interfaceForeground
+        symbolIcon.keyForeground symbolIcon.keywordForeground symbolIcon.methodForeground
+        symbolIcon.moduleForeground symbolIcon.namespaceForeground symbolIcon.nullForeground
+        symbolIcon.numberForeground symbolIcon.objectForeground symbolIcon.operatorForeground
+        symbolIcon.packageForeground symbolIcon.propertyForeground
+        symbolIcon.referenceForeground symbolIcon.snippetForeground
+        symbolIcon.stringForeground symbolIcon.structForeground symbolIcon.textForeground
+        symbolIcon.typeParameterForeground symbolIcon.unitForeground
+        symbolIcon.variableForeground""",
+    G["white"]: """
+        tab.activeForeground tab.unfocusedActiveForeground tab.selectedForeground
+        panelTitle.activeForeground list.activeSelectionForeground
+        list.inactiveSelectionForeground
+        list.focusForeground list.highlightForeground list.focusHighlightForeground
+        editorSuggestWidget.selectedForeground editorSuggestWidget.selectedIconForeground
+        editorSuggestWidget.highlightForeground editorSuggestWidget.focusHighlightForeground
+        quickInputList.focusForeground quickInputList.focusIconForeground
+        menu.selectionForeground menubar.selectionForeground peekViewResult.selectionForeground
+        terminal.selectionForeground editorLineNumber.activeForeground breadcrumb.focusForeground
+        breadcrumb.activeSelectionForeground statusBarItem.hoverForeground
+        statusBarItem.remoteForeground statusBarItem.remoteHoverForeground
+        statusBarItem.prominentForeground statusBarItem.prominentHoverForeground
+        statusBarItem.offlineForeground statusBarItem.offlineHoverForeground
+        statusBarItem.errorForeground statusBarItem.errorHoverForeground
+        statusBarItem.warningForeground statusBarItem.warningHoverForeground
+        settings.headerForeground inputOption.activeForeground commandCenter.activeForeground
+        radio.activeForeground extensionBadge.remoteForeground textLink.activeForeground
+        inputValidation.errorForeground inputValidation.warningForeground
+        editor.findMatchForeground button.hoverBackground
+        agentsCIBanner.buttonHoverBackground
+        extensionButton.prominentHoverBackground notificationLink.foreground""",
+    G["focus"]: """
+        focusBorder editorCursor.foreground terminalCursor.foreground
+        editorMultiCursor.primary.foreground editorMultiCursor.secondary.foreground
+        activityBar.activeBorder activityBarTop.activeBorder panelTitle.activeBorder
+        tab.activeBorderTop tab.selectedBorderTop statusBar.focusBorder statusBarItem.focusBorder
+        inputOption.activeBorder menubar.selectionBorder radio.activeBorder
+        list.focusOutline notebook.focusedCellBorder notebook.focusedEditorBorder
+        notebook.inactiveFocusedCellBorder editor.findMatchBorder
+        welcomePage.progress.foreground""",
+    C["type"]: "textLink.foreground textPreformat.foreground editorLink.activeForeground",
+    C["keyword"]: "charts.purple scmGraph.foreground1",
+    C["string"]: "debugTokenExpression.string charts.green scmGraph.foreground2",
+    C["function"]: "chart.line charts.blue scmGraph.foreground3",
+    C["number"]: """
+        charts.orange scmGraph.foreground4 debugTokenExpression.number
+        debugTokenExpression.boolean""",
+    C["variable"]: "scmGraph.foreground5",
+    A["red"]: "charts.red",
+    # Something failed, or needs a person.
+    S["red"]: """
+        errorForeground editorError.foreground list.errorForeground list.invalidItemForeground
+        problemsErrorIcon.foreground notificationsErrorIcon.foreground
+        inputValidation.errorBorder editorOverviewRuler.errorForeground minimap.errorHighlight
+        testing.iconFailed testing.iconFailed.retired testing.iconErrored
+        testing.iconErrored.retired
+        testing.peekBorder debugConsole.errorForeground notebookStatusErrorIcon.foreground
+        terminalCommandDecoration.errorBackground editorBracketHighlight.unexpectedBracket.foreground
+        markdownAlert.caution.foreground activityErrorBadge.background
+        debugTokenExpression.error testing.message.error.badgeBackground
+        testing.message.error.badgeBorder""",
+    S["amber"]: """
+        editorWarning.foreground list.warningForeground problemsWarningIcon.foreground
+        notificationsWarningIcon.foreground inputValidation.warningBorder
+        editorOverviewRuler.warningForeground minimap.warningHighlight
+        debugConsole.warningForeground gitDecoration.conflictingResourceForeground
+        mergeEditor.conflict.unhandledFocused.border
+        mergeEditor.conflict.unhandledUnfocused.border
+        mergeEditor.conflict.unhandled.minimapOverViewRuler markdownAlert.warning.foreground
+        activityWarningBadge.background charts.yellow
+        editorGutter.commentUnresolvedGlyphForeground editorCommentsWidget.unresolvedBorder
+        commentsView.unresolvedIcon agentSessionNeedsInput.foreground
+        chat.sessionStateIndicator.needsInputBorder agentsCIBanner.border
+        agentsCIBanner.iconForeground chat.mcpCompatibilityWarningForeground""",
+    PILL["red"]: """
+        statusBarItem.errorBackground statusBarItem.errorHoverBackground
+        inputValidation.errorBackground debugView.exceptionLabelBackground""",
+    PILL["amber"]: """
+        statusBarItem.warningBackground statusBarItem.warningHoverBackground
+        inputValidation.warningBackground""",
+}
+
+
+def vscode_colors():
+    t = {n: c for c, names in VSCODE.items() for n in names.split()}
+    t["widget.shadow"] = t["scrollbar.shadow"] = "#00000066"
+    t["editorUnnecessaryCode.opacity"] = "#000000b3"
+    for i, c in enumerate(ANSI):
+        n = ANSI_NAMES[i % 8].capitalize()
+        t[f"terminal.ansi{'Bright' * (i > 7)}{n}"] = c
+    # Drawn above the text or the selection, so they have to be translucent.
+    gray = overlay(G["selection"], G["ground"])
+    for n in """editor.inactiveSelectionBackground editor.selectionHighlightBackground
+                editor.wordHighlightBackground editor.wordHighlightStrongBackground
+                editor.wordHighlightTextBackground editor.findMatchHighlightBackground
+                editor.findRangeHighlightBackground editor.rangeHighlightBackground
+                editor.symbolHighlightBackground editor.hoverHighlightBackground
+                editor.linkedEditingBackground editor.snippetTabstopHighlightBackground
+                editor.stackFrameHighlightBackground editor.focusedStackFrameHighlightBackground
+                editorBracketMatch.background editor.findMatchBackground
+                peekViewEditor.matchHighlightBackground peekViewResult.matchHighlightBackground
+                searchEditor.findMatchBackground terminal.findMatchBackground
+                terminal.findMatchHighlightBackground terminal.inactiveSelectionBackground
+                terminal.hoverHighlightBackground list.filterMatchBackground
+                editor.compositionBorder list.hoverBackground toolbar.hoverBackground
+                tab.hoverBackground notebook.cellHoverBackground inputOption.hoverBackground
+                chat.requestCodeBorder diffEditor.diagonalFill
+                merge.currentHeaderBackground merge.incomingHeaderBackground
+                merge.commonHeaderBackground editorGroup.dropBackground
+                notebook.symbolHighlightBackground editor.inlineValuesBackground
+                testing.uncoveredBackground testing.uncoveredBorder
+                testing.uncoveredBranchBackground testing.uncoveredMinimapBackground
+                editorCommentsWidget.rangeActiveBackground""".split():
+        t[n] = gray
+    low = overlay(G["surface"], G["ground"])
+    for n in """editor.lineHighlightBackground editor.foldBackground
+                merge.currentContentBackground merge.incomingContentBackground
+                merge.commonContentBackground mergeEditor.change.background
+                mergeEditor.change.word.background mergeEditor.changeBase.background
+                mergeEditor.changeBase.word.background
+                notebook.focusedCellBackground testing.coveredBackground
+                testing.coveredBorder testing.coveredMinimapBackground
+                editorCommentsWidget.rangeBackground""".split():
+        t[n] = low
+    t["editor.findMatchHighlightBorder"] = G["dim"]
+    for ours, theirs in (("add", "inserted"), ("delete", "removed")):
+        line, strong = D[ours], D[ours + "_strong"]
+        t[f"diffEditor.{theirs}LineBackground"] = overlay(line, G["ground"])
+        t[f"diffEditor.{theirs}TextBackground"] = overlay(strong, line)
+        t[f"diffEditorGutter.{theirs}LineBackground"] = overlay(line, G["ground"])
+        t[f"inlineChatDiff.{theirs}"] = overlay(line, G["ground"])
+        edit = {"add": "modified", "delete": "original"}[ours]
+        t[f"inlineEdit.{edit}Background"] = overlay(line, G["ground"])
+        t[f"inlineEdit.{edit}ChangedLineBackground"] = overlay(line, G["ground"])
+        t[f"inlineEdit.{edit}ChangedTextBackground"] = overlay(strong, line)
+    for n, a in (("background", "66"), ("hoverBackground", "99"), ("activeBackground", "cc")):
+        t[f"scrollbarSlider.{n}"] = t[f"minimapSlider.{n}"] = G["dim"] + a
+    return dict(sorted(t.items()))
+
+
+VSCODE_SCOPES = SCOPES + [
+    ("keyword.operator.new, keyword.operator.expression, keyword.operator.logical.python, "
+     "keyword.other, storage.type, storage.modifier", C["keyword"], None),
+    ("punctuation.definition.string", C["string"], None),
+    ("constant.character.escape", C["number"], None),
+    ("support.type.property-name, variable.other.property, variable.other.object.property, "
+     "entity.other.attribute-name", G["text"], None),
+    ("entity.name.type.class, entity.other.inherited-class, support.type.primitive, "
+     "support.type.builtin", C["type"], None),
+    ("punctuation.definition.heading, punctuation.definition.list", G["muted"], None),
+    ("meta.diff.header, meta.diff.range", G["muted"], None),
+]
+
+
+def vscode_theme():
+    tokens = [{"scope": x.split(", "),
+               "settings": {"foreground": fg, **({"fontStyle": f} if f else {})}}
+              for x, fg, f in VSCODE_SCOPES]
+    return dump({"$schema": "vscode://schemas/color-theme", "name": "Darkboard", "type": "dark",
+                 "semanticHighlighting": True, "colors": vscode_colors(), "tokenColors": tokens})
+
+
+# --- iTerm2 -----------------------------------------------------------------
+def iterm2():
+    t = {f"Ansi {i} Color": c for i, c in enumerate(ANSI)}
+    t |= {"Background Color": G["ground"], "Foreground Color": G["text"],
+          "Bold Color": G["white"], "Cursor Color": G["focus"], "Cursor Text Color": G["ground"],
+          "Selection Color": G["selection"], "Selected Text Color": G["white"],
+          "Link Color": C["type"], "Cursor Guide Color": G["surface"], "Badge Color": G["dim"]}
+    return plistlib.dumps({
+        name: {"Color Space": "sRGB", "Alpha Component": 1.0,
+               **{f"{part} Component": v / 255 for part, v in zip(("Red", "Green", "Blue"), rgb(c))}}
+        for name, c in t.items()}).decode()
+
+
+# --- tmux ---------------------------------------------------------------------
+# option: (fg, bg, attributes)
+TMUX = {
+    "status-style": (G["muted"], G["surface"]),
+    "window-status-current-style": (G["white"], G["selection"], "bold"),
+    # Another window is calling for the user.
+    "window-status-bell-style": (S["amber"], G["surface"], "bold"),
+    "window-status-activity-style": (S["amber"], G["surface"]),
+    "pane-border-style": (G["rule"], None),
+    "pane-active-border-style": (G["text"], None),
+    "pane-scrollbars-style": (G["dim"], G["surface"]),
+    "pane-status-current-style": (G["white"], G["selection"], "bold"),
+    "session-status-current-style": (G["white"], G["selection"], "bold"),
+    "message-style": (G["white"], G["selection"]),
+    "message-command-style": (G["white"], G["selection"]),
+    "mode-style": (G["white"], G["selection"]),
+    "copy-mode-match-style": (G["white"], G["selection"], "underscore"),
+    "copy-mode-current-match-style": (G["ground"], G["focus"], "bold"),
+    "copy-mode-mark-style": (G["white"], G["selection"], "bold"),
+    "copy-mode-line-number-style": (G["muted"], None),
+    "copy-mode-current-line-number-style": (G["white"], None, "bold"),
+    "switch-mode-match-style": (G["white"], G["selection"], "underscore"),
+    "tree-mode-preview-style": (G["text"], None),
+    "tree-mode-border-style": (G["rule"], None),
+    "menu-style": (G["text"], G["surface"]),
+    "menu-selected-style": (G["white"], G["selection"], "bold"),
+    "menu-border-style": (G["rule"], G["surface"]),
+    "popup-style": (G["text"], G["ground"]),
+    "popup-border-style": (G["dim"], G["ground"]),
+    "display-panes-border-style": (G["rule"], G["ground"]),
+}
+TMUX_COLOURS = {"display-panes-colour": G["muted"], "display-panes-active-colour": G["white"],
+                "clock-mode-colour": G["text"]}
+TMUX_AMBER = {"window-status-bell-style", "window-status-activity-style"}
+
+
+def tmux():
+    rows = [f"# {NOTE}", "# -q: older tmux versions skip the options they do not have."]
+    for option, spec in TMUX.items():
+        fg, bg, attrs = (*spec, None)[:3]
+        style = f"fg={fg},bg={bg or 'default'}" + (f",{attrs}" if attrs else "")
+        rows.append(f'set -gq {option} "{style}"')
+    rows += [f'set -gq {option} "{c}"' for option, c in TMUX_COLOURS.items()]
+    return "\n".join(rows) + "\n"
 
 
 # --- Vim / Neovim -----------------------------------------------------------
@@ -322,6 +733,37 @@ def check():
         if name.endswith("-foreground") and base in tokens:
             need(f"orca {name}", value, tokens[base], 4.5)
 
+    colors = vscode_colors()
+    allowed = {S["red"]: VSCODE[S["red"]].split(), S["amber"]: VSCODE[S["amber"]].split()}
+    vivid = min(map(chroma, S.values()))
+    for name, value in colors.items():
+        if len(value) == 7 and chroma(value) >= vivid and name not in allowed.get(value, ()) \
+                and not name.startswith(("terminal.ansi", "charts.")):
+            bad.append(f"VS Code {name} is as vivid as a state color")
+        base = name[:-len("Foreground")]
+        back = colors.get(base + "Background")
+        if name.endswith("Foreground") and back and len(back) == len(value) == 7:
+            need(f"VS Code {name}", value, back, 4.5)
+    for name in """editorLineNumber.foreground editorCodeLens.foreground editorGhostText.foreground
+                   editorError.foreground editorWarning.foreground textLink.foreground""".split():
+        need(f"VS Code {name}", colors[name], G["ground"], 4.5)
+    names = [n for block in VSCODE.values() for n in block.split()]
+    bad += [f"VS Code {n} is listed twice" for n in sorted({n for n in names if names.count(n) > 1})]
+
+    for option, (fg, bg, *_) in TMUX.items():
+        if "border" not in option:
+            need(f"tmux {option}", fg, bg or G["ground"], 3 if "scrollbars" in option else 4.5)
+        if {fg, bg} & set(S.values()) and option not in TMUX_AMBER:
+            bad.append(f"state color leaks into tmux {option}")
+
+    # Read the iTerm2 file back: same colors, every component present.
+    preset = plistlib.loads((ROOT / "iterm2/Darkboard.itermcolors").read_bytes())
+    for i, c in enumerate(ANSI):
+        part = preset[f"Ansi {i} Color"]
+        got = "#" + "".join(f"{round(part[f'{x} Component'] * 255):02x}" for x in ("Red", "Green", "Blue"))
+        if got != c:
+            bad.append(f"iTerm2 Ansi {i} is {got}, not {c}")
+
     for n, x in G.items():
         if chroma(x) > .006:
             bad.append(f"gray {n} is tinted")
@@ -335,9 +777,9 @@ def check():
         f = ROOT / path
         if not f.exists() or f.read_text(encoding="utf-8") != want:
             bad.append(f"drift: {path} (run python3 build.py)")
-    for f in (ROOT / "orca").glob("*"), (ROOT / "ghostty").glob("*"), (ROOT / "colors").glob("*"):
-        bad += [f"not generated: {x.relative_to(ROOT)}" for x in f
-                if str(x.relative_to(ROOT)) not in outputs()]
+    for folder in {Path(x).parent for x in outputs()}:
+        bad += [f"not generated: {x.relative_to(ROOT)}" for x in (ROOT / folder).glob("*")
+                if x.relative_to(ROOT).as_posix() not in outputs()]
     for r, (v, label) in lowest.items():
         print(f"lowest of the {r}:1 pairs: {v:.2f} ({label})")
     print("\n".join(bad) if bad else f"ok: {count} contrast pairs, {len(outputs())} files in sync")
@@ -346,7 +788,9 @@ def check():
 
 def outputs():
     return {"colors/darkboard.vim": vim(), "ghostty/darkboard": ghostty(),
-            "orca/theme.json": orca_theme(), "orca/terminal.json": orca_terminal()}
+            "orca/theme.json": orca_theme(), "orca/terminal.json": orca_terminal(),
+            "vscode/darkboard-color-theme.json": vscode_theme(),
+            "iterm2/Darkboard.itermcolors": iterm2(), "tmux/darkboard.conf": tmux()}
 
 
 def main():

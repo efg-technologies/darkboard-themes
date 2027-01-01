@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draw docs/compare.png (v3 beside this version, same made-up sample). Needs Chromium.
+"""Draw docs/compare.en.png and docs/compare.png (Japanese): v3 beside this version,
+same made-up sample. Needs Chromium and the Noto CJK fonts.
 
   python3 docs/compare.py
 """
@@ -15,6 +16,15 @@ NEW = json.loads((ROOT / "palette.json").read_text())
 V3 = json.loads(json.dumps(NEW))
 V3["gray"].update(dim="#75777a", muted="#969896")
 V3["diff"].update(add_strong="#24561a", delete_strong="#762022")
+ENGLISH = {
+    "v3（前の版）": "v3 (previous)", "新しい版": "This version",
+    "状態": "States", "コード": "Code", "差分": "Diff", "補足の文字": "Secondary text",
+    "あなたの番": "Your turn", "重大エラー": "Critical error", "進行中": "In progress",
+    "待機": "Waiting", "完了": "Done", "：定義なし": ": not defined",
+    "注文を3回まで送る": "Send up to 3 times", "回": "times",
+    "補足の文字（地の上）": "On the background", "補足の文字（選択中）": "On a selection",
+    "端末8番の補足文字": "Terminal color 8",
+}
 STATES = [  # label, v3 color (None: v3 had no such state), new mark, new state color
     ("あなたの番", "#ff5c62", "●", "amber"),
     ("重大エラー", None, "▲", "red"),
@@ -78,11 +88,24 @@ border-bottom:2px solid #4e5052}p{margin:8px 0}i{font-style:normal;display:inlin
 monospace}u{text-decoration:none}pre div{padding:2px 6px}"""
 HEIGHT = 1270
 
-html = f"<meta charset=utf-8><style>{CSS}</style>{column(V3, 'v3（前の版）', True)}{column(NEW, '新しい版', False)}"
-with tempfile.TemporaryDirectory() as tmp:
-    page = Path(tmp, "compare.html")
-    page.write_text(html, encoding="utf-8")
-    browser = next(filter(None, map(shutil.which, ("chromium", "google-chrome-stable", "google-chrome"))))
-    subprocess.run([browser, "--headless", "--hide-scrollbars", f"--user-data-dir={tmp}/profile",
-                    f"--window-size=1280,{HEIGHT}", f"--screenshot={ROOT / 'docs/compare.png'}",
-                    page.as_uri()], check=True, stderr=subprocess.DEVNULL)
+
+def draw(name, translate):
+    def say(text):
+        for ja in sorted(ENGLISH, key=len, reverse=True) if translate else ():
+            text = text.replace(ja, ENGLISH[ja])
+        return text
+
+    body = say(column(V3, "v3（前の版）", True) + column(NEW, "新しい版", False))
+    with tempfile.TemporaryDirectory() as tmp:
+        page = Path(tmp, "compare.html")
+        page.write_text(f"<meta charset=utf-8><style>{CSS}</style>{body}", encoding="utf-8")
+        browser = next(filter(None, map(shutil.which, (
+            "chromium", "google-chrome-stable", "google-chrome"))))
+        subprocess.run([browser, "--headless", "--hide-scrollbars",
+                        f"--user-data-dir={tmp}/profile", f"--window-size=1280,{HEIGHT}",
+                        f"--screenshot={ROOT / 'docs' / name}", page.as_uri()],
+                       check=True, stderr=subprocess.DEVNULL)
+
+
+draw("compare.en.png", True)
+draw("compare.png", False)

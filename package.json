@@ -1,0 +1,29 @@
+{
+  "name": "darkboard-themes",
+  "displayName": "Darkboard",
+  "description": "Dark theme that stays gray until something needs you. Amber: your turn. Red: critical.",
+  "version": "0.2.0",
+  "publisher": "publisher-not-registered",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/efg-technologies/darkboard-themes.git"
+  },
+  "bugs": { "url": "https://github.com/efg-technologies/darkboard-themes/issues" },
+  "homepage": "https://github.com/efg-technologies/darkboard-themes#readme",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Themes"],
+  "keywords": ["theme", "color-theme", "dark", "dark theme", "gray", "contrast", "accessibility"],
+  "icon": "docs/icon.png",
+  "galleryBanner": { "color": "#1d1f21", "theme": "dark" },
+  "contributes": {
+    "themes": [
+      {
+        "id": "Darkboard",
+        "label": "Darkboard",
+        "uiTheme": "vs-dark",
+        "path": "./vscode/darkboard-color-theme.json"
+      }
+    ]
+  }
+}
