@@ -562,6 +562,51 @@ def tmux():
     return "\n".join(rows) + "\n"
 
 
+# --- btop ---------------------------------------------------------------------
+# btop blends start -> mid -> end over 0 -> 50 -> 100 % and has no thresholds. With amber
+# in the middle, 25 % would already look half amber. So mid stays gray, and end is the
+# worst that metric can mean: a full CPU is only busy (amber); the temperature limit and
+# full memory are failures (red).
+BTOP = {
+    "main_bg": G["ground"], "main_fg": G["text"], "title": G["text"], "hi_fg": G["white"],
+    "selected_bg": G["selection"], "selected_fg": G["white"],
+    "inactive_fg": G["muted"],  # far process rows fade to this, so it has to be readable
+    "graph_text": G["text"], "meter_bg": G["rule"], "proc_misc": G["muted"],
+    "cpu_box": G["rule"], "mem_box": G["rule"], "net_box": G["rule"], "proc_box": G["rule"],
+    "div_line": G["rule"],
+    # The process list is frozen until the user resumes it.
+    "proc_pause_bg": PILL["amber"], "proc_banner_bg": PILL["amber"],
+    "proc_follow_bg": G["selection"], "proc_banner_fg": G["white"],
+    "followed_bg": G["rule"], "followed_fg": G["white"],
+}
+BTOP_END = {"cpu": S["amber"], "process": S["amber"], "temp": S["red"], "used": S["red"]}
+BTOP_FLAT = "free cached available download upload".split()
+
+
+def btop_colors():
+    t = dict(BTOP)
+    for name in [*BTOP_END, *BTOP_FLAT]:
+        end = BTOP_END.get(name, "")
+        t |= {f"{name}_start": G["muted"], f"{name}_mid": end and G["muted"], f"{name}_end": end}
+    return t
+
+
+def btop():
+    # No blank lines and no square brackets in comments: btop's parser trips over them.
+    return f"# {NOTE}\n" + "".join(f'theme[{n}]="{c}"\n' for n, c in btop_colors().items())
+
+
+def btop_gradient(name):
+    """The 101 colors btop 1.4.8 draws for a metric, with its integer rounding."""
+    t = btop_colors()
+    start, mid, end = (t[f"{name}_{x}"] for x in ("start", "mid", "end"))
+    if not end:
+        return [start] * 101
+    return ["#" + "".join(f"{a + int((i if i < 50 else i - 50) * (b - a) / 50):02x}"
+                          for a, b in zip(*((rgb(start), rgb(mid)) if i < 50 else (rgb(mid), rgb(end)))))
+            for i in range(101)]
+
+
 # --- Vim / Neovim -----------------------------------------------------------
 g, c, s, d = G, C, S, D
 # groups: (fg, bg, style, underline color)
@@ -756,6 +801,25 @@ def check():
         if {fg, bg} & set(S.values()) and option not in TMUX_AMBER:
             bad.append(f"state color leaks into tmux {option}")
 
+    t = btop_colors()
+    for fg, bg in (("main_fg", "main_bg"), ("title", "main_bg"), ("hi_fg", "main_bg"),
+                   ("inactive_fg", "main_bg"), ("graph_text", "main_bg"), ("proc_misc", "main_bg"),
+                   ("selected_fg", "selected_bg"), ("followed_fg", "followed_bg"),
+                   ("proc_banner_fg", "proc_pause_bg"), ("proc_banner_fg", "proc_follow_bg"),
+                   ("proc_banner_fg", "proc_banner_bg")):
+        need(f"btop {fg} on {bg}", t[fg], t[bg], 4.5)
+    for name in [*BTOP_END, *BTOP_FLAT]:
+        steps = btop_gradient(name)
+        for i, x in enumerate(steps):  # btop also prints numbers in these colors
+            need(f"btop {name} {i} %", x, t["main_bg"], 4.5)
+        if any(chroma(x) > .006 for x in steps[:51]):
+            bad.append(f"btop {name} is colored in its normal half")
+        if steps[100] != BTOP_END.get(name, G["muted"]):
+            bad.append(f"btop {name} does not end in its state color")
+    for name, x in t.items():
+        if x in S.values() and name[:-len("_end")] not in BTOP_END:
+            bad.append(f"state color leaks into btop {name}")
+
     # Read the iTerm2 file back: same colors, every component present.
     preset = plistlib.loads((ROOT / "iterm2/Darkboard.itermcolors").read_bytes())
     for i, c in enumerate(ANSI):
@@ -790,7 +854,8 @@ def outputs():
     return {"colors/darkboard.vim": vim(), "ghostty/darkboard": ghostty(),
             "orca/theme.json": orca_theme(), "orca/terminal.json": orca_terminal(),
             "vscode/darkboard-color-theme.json": vscode_theme(),
-            "iterm2/Darkboard.itermcolors": iterm2(), "tmux/darkboard.conf": tmux()}
+            "iterm2/Darkboard.itermcolors": iterm2(), "tmux/darkboard.conf": tmux(),
+            "btop/darkboard.theme": btop()}
 
 
 def main():

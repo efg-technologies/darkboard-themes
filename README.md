@@ -2,11 +2,11 @@
 
 [日本語](README.ja.md)
 
-Darkboard is a dark color theme for **VS Code, Vim, Neovim, iTerm2, tmux, Ghostty and Orca**. It is for people who keep many editors, terminals and coding agents open: the screen stays gray, and amber or red shows up only where you have to act.
+Darkboard is a dark color theme for **VS Code, Vim, Neovim, iTerm2, tmux, btop, Ghostty and Orca**. It is for people who keep many editors, terminals and coding agents open: the screen stays gray, and amber or red shows up only where you have to act.
 
 ![VS Code in Darkboard. The interface is gray; a file with an error is red and a file with a warning is amber](docs/vscode.png)
 
-Install for: [VS Code](#install-for-vs-code) · [Vim and Neovim](#install-for-vim-and-neovim) · [iTerm2](#install-for-iterm2) · [tmux](#install-for-tmux) · [Ghostty](#install-for-ghostty) · [Orca](#install-for-orca)
+Install for: [VS Code](#install-for-vs-code) · [Vim and Neovim](#install-for-vim-and-neovim) · [iTerm2](#install-for-iterm2) · [tmux](#install-for-tmux) · [btop](#install-for-btop) · [Ghostty](#install-for-ghostty) · [Orca](#install-for-orca)
 
 ## What the colors mean
 
@@ -87,6 +87,16 @@ Then run `tmux source-file ~/.tmux.conf`. Only colors change; your status line t
 
 The bell marks a window with amber and `!`. If you turn on `monitor-activity`, any new output also marks a window with amber and `#`, so use it only for windows where output means you should look.
 
+## Install for btop
+
+Checked with btop 1.4.8.
+
+1. Copy `btop/darkboard.theme` to `~/.config/btop/themes/`.
+2. Set `color_theme = "darkboard"` in `~/.config/btop/btop.conf`.
+3. If btop is running, press `Ctrl+R`. It reads the config again, so the theme also survives quitting.
+
+CPU and processes stay gray up to 50% and turn amber toward 100%. Temperature and used memory stay gray up to 50% and turn red toward their limit. A full CPU is only busy, but reaching the temperature or memory limit can cause a failure.
+
 ## Install for Ghostty
 
 Copy `ghostty/darkboard` to `~/.config/ghostty/themes/` and add this line to your Ghostty config:
@@ -138,6 +148,7 @@ Numbers are pink rather than another cool color. Moving them into the cool range
 - **VS Code:** file icons keep the colors of your icon theme, and extensions can bring their own colors.
 - **Orca:** agent states are fixed by the app in 1.4.329. Working is yellow, a question is orange and done is green. A theme cannot change them, or the editor's bracket colors.
 - **Terminals:** each program decides what red and yellow mean. `git status` prints ordinary changes in red, for example. Terminal red is a softer `#ce6867` for that reason.
+- **btop:** colors change gradually with the percentage, and a theme cannot set thresholds. Temperature and memory go from gray to red without passing through amber. Memory graphs are colored by row, so when a graph is only two rows high, its top row is red as soon as more than half is used.
 - **Diffs** keep the familiar green and red backgrounds. The two can look alike with some types of color vision, so read the `+` and `-` signs too.
 - Some code colors are also hard to tell apart with some types of color vision, such as keywords and types, or numbers and variables.
 - Terminal color 0 is a background color and cannot be read as text. Color 8 is a readable gray, so it looks bright in programs that use it as a background.
@@ -162,7 +173,7 @@ python3 build.py --check  # check contrast, stray state colors and out-of-date f
 python3 docs/compare.py   # redraw the comparison images (needs Chromium and the Noto CJK fonts)
 ```
 
-Do not edit `colors/`, `ghostty/`, `iterm2/`, `orca/`, `tmux/` or `vscode/` by hand.
+Do not edit `btop/`, `colors/`, `ghostty/`, `iterm2/`, `orca/`, `tmux/` or `vscode/` by hand.
 
 The `publisher` in `package.json` is the ID planned for the VS Code Marketplace. It is not registered yet.
 

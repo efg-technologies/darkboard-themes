@@ -2,11 +2,11 @@
 
 [English](README.md)
 
-Darkboard は、**VS Code・Vim・Neovim・iTerm2・tmux・Ghostty・Orca** で使えるダークテーマです。エディタや端末、コーディングエージェントをいくつも開いて作業する人に向けて、ふだんの画面は灰色に抑え、自分の対応が要る所だけをアンバーか赤で示します。
+Darkboard は、**VS Code・Vim・Neovim・iTerm2・tmux・btop・Ghostty・Orca** で使えるダークテーマです。エディタや端末、コーディングエージェントをいくつも開いて作業する人に向けて、ふだんの画面は灰色に抑え、自分の対応が要る所だけをアンバーか赤で示します。
 
 ![Darkboard を使った VS Code。画面は灰色で、エラーのあるファイルは赤、警告のあるファイルはアンバー](docs/vscode.png)
 
-入れ方：[VS Code](#vs-code-に入れる)・[Vim と Neovim](#vim-と-neovim-に入れる)・[iTerm2](#iterm2-に入れる)・[tmux](#tmux-に入れる)・[Ghostty](#ghostty-に入れる)・[Orca](#orca-に入れる)
+入れ方：[VS Code](#vs-code-に入れる)・[Vim と Neovim](#vim-と-neovim-に入れる)・[iTerm2](#iterm2-に入れる)・[tmux](#tmux-に入れる)・[btop](#btop-に入れる)・[Ghostty](#ghostty-に入れる)・[Orca](#orca-に入れる)
 
 ## 色の意味
 
@@ -87,6 +87,16 @@ source-file ~/.tmux/darkboard-themes/tmux/darkboard.conf
 
 ベルが鳴ったウィンドウは、アンバーと `!` で示します。`monitor-activity` を有効にすると、新しい出力があっただけのウィンドウも、アンバーと `#` で示します。出力があれば見るべきウィンドウだけで使ってください。
 
+## btop に入れる
+
+btop 1.4.8 で確かめています。
+
+1. `btop/darkboard.theme` を `~/.config/btop/themes/` に置きます。
+2. `~/.config/btop/btop.conf` の `color_theme` を `"darkboard"` にします。
+3. 起動中の btop では `Ctrl+R` を押します。設定を読み直すので、終了しても選んだテーマが残ります。
+
+CPU とプロセスは、50% まで灰で、100% に近づくとアンバーになります。温度と使用中のメモリは、50% まで灰で、上限に近づくと赤になります。CPU が埋まるのは忙しいだけですが、温度とメモリの上限は障害につながるためです。
+
 ## Ghostty に入れる
 
 `ghostty/darkboard` を `~/.config/ghostty/themes/` に置き、Ghostty の設定に次の行を足します。
@@ -138,6 +148,7 @@ WCAG 2 のコントラスト比です。`python3 build.py --check` で測り直�
 - **VS Code：** ファイルのアイコンの色は、使っているアイコンテーマのままです。拡張機能が独自の色を出すこともあります。
 - **Orca：** 1.4.329 では、進行状態の色がアプリ側で固定されています。作業中は黄、質問は橙、完了は緑です。エディタの括弧の色とともに、テーマからは変えられません。
 - **端末：** 赤と黄の意味は、各プログラムが決めます。たとえば `git status` は、ふつうの変更も赤で出します。そのため端末の赤は、控えめな `#ce6867` にしています。
+- **btop：** 色は割合に応じて連続して変わり、しきい値は決められません。温度とメモリは、アンバーを通らず灰から赤へ変わります。メモリのグラフは行ごとに色が決まるので、2行しかない高さでは、使用量が半分を超えると上の行が赤になります。
 - **差分** には、見慣れた緑と赤の背景を使います。色覚によっては2色が似て見えるので、`+` と `-` の記号も見てください。
 - コードの色も、色覚によっては見分けにくい組があります（予約語と型、数値と変数など）。
 - 端末の0番は背景用の色で、文字には読めません。8番は読める灰にしたので、8番を背景に使うプログラムでは明るく見えます。
@@ -162,7 +173,7 @@ python3 build.py --check  # コントラスト、状態色の混入、生成物�
 python3 docs/compare.py   # 比較画像を描き直す（Chromium と Noto CJK フォントが必要）
 ```
 
-`colors/`、`ghostty/`、`iterm2/`、`orca/`、`tmux/`、`vscode/` は直接編集しません。
+`btop/`、`colors/`、`ghostty/`、`iterm2/`、`orca/`、`tmux/`、`vscode/` は直接編集しません。
 
 `package.json` の `publisher` は、VS Code の公式ストアで使う予定の ID です。まだ登録していません。
 
