@@ -564,9 +564,9 @@ def tmux():
 
 # --- btop ---------------------------------------------------------------------
 # btop blends start -> mid -> end over 0 -> 50 -> 100 % and has no thresholds. With amber
-# in the middle, 25 % would already look half amber. So mid stays gray, and end is the
-# worst that metric can mean: a full CPU is only busy (amber); the temperature limit and
-# full memory are failures (red).
+# in the middle, 25 % would already look half amber, so mid stays gray. Graph rows are
+# colored by position: in a two-row graph, 58 % memory already draws the end color. Red there
+# would be a false alarm, so the end is amber and btop never shows red.
 BTOP = {
     "main_bg": G["ground"], "main_fg": G["text"], "title": G["text"], "hi_fg": G["white"],
     "selected_bg": G["selection"], "selected_fg": G["white"],
@@ -579,7 +579,7 @@ BTOP = {
     "proc_follow_bg": G["selection"], "proc_banner_fg": G["white"],
     "followed_bg": G["rule"], "followed_fg": G["white"],
 }
-BTOP_END = {"cpu": S["amber"], "process": S["amber"], "temp": S["red"], "used": S["red"]}
+BTOP_END = dict.fromkeys(("cpu", "process", "temp", "used"), S["amber"])
 BTOP_FLAT = "free cached available download upload".split()
 
 
@@ -814,9 +814,13 @@ def check():
             need(f"btop {name} {i} %", x, t["main_bg"], 4.5)
         if any(chroma(x) > .006 for x in steps[:51]):
             bad.append(f"btop {name} is colored in its normal half")
+        if any(oklab(x)[1] > .03 for x in steps):  # amber itself has a = .014
+            bad.append(f"btop {name} turns red")
         if steps[100] != BTOP_END.get(name, G["muted"]):
             bad.append(f"btop {name} does not end in its state color")
     for name, x in t.items():
+        if x in (S["red"], A["red"], PILL["red"]):
+            bad.append(f"btop {name} is red")
         if x in S.values() and name[:-len("_end")] not in BTOP_END:
             bad.append(f"state color leaks into btop {name}")
 

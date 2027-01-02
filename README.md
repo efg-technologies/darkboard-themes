@@ -95,7 +95,7 @@ Checked with btop 1.4.8.
 2. Set `color_theme = "darkboard"` in `~/.config/btop/btop.conf`.
 3. If btop is running, press `Ctrl+R`. It reads the config again, so the theme also survives quitting.
 
-CPU and processes stay gray up to 50% and turn amber toward 100%. Temperature and used memory stay gray up to 50% and turn red toward their limit. A full CPU is only busy, but reaching the temperature or memory limit can cause a failure.
+CPU, processes, temperature and used memory stay gray up to 50% and turn amber toward their limit. Red is not used; [Limits](#limits) explains why.
 
 ## Install for Ghostty
 
@@ -148,7 +148,7 @@ Numbers are pink rather than another cool color. Moving them into the cool range
 - **VS Code:** file icons keep the colors of your icon theme, and extensions can bring their own colors.
 - **Orca:** agent states are fixed by the app in 1.4.329. Working is yellow, a question is orange and done is green. A theme cannot change them, or the editor's bracket colors.
 - **Terminals:** each program decides what red and yellow mean. `git status` prints ordinary changes in red, for example. Terminal red is a softer `#ce6867` for that reason.
-- **btop:** colors change gradually with the percentage, and a theme cannot set thresholds. Temperature and memory go from gray to red without passing through amber. Memory graphs are colored by row, so when a graph is only two rows high, its top row is red as soon as more than half is used.
+- **btop:** colors change gradually with the percentage, and a theme cannot set thresholds. Graphs are colored by row, so when a memory graph is two rows high, its top row takes the limit color as soon as more than half is used. The limit color is amber, so that ordinary values never look critical. This also means that a dangerous temperature or full memory does not turn red, so read the numbers too.
 - **Diffs** keep the familiar green and red backgrounds. The two can look alike with some types of color vision, so read the `+` and `-` signs too.
 - Some code colors are also hard to tell apart with some types of color vision, such as keywords and types, or numbers and variables.
 - Terminal color 0 is a background color and cannot be read as text. Color 8 is a readable gray, so it looks bright in programs that use it as a background.
