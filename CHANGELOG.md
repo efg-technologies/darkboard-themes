@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added a theme for btop.
+- Added a theme for btop. It uses gray and amber, and never red.
 
 ## 0.2.0 (2027-01-01)
 

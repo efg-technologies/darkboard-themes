@@ -89,13 +89,31 @@ The bell marks a window with amber and `!`. If you turn on `monitor-activity`, a
 
 ## Install for btop
 
-Checked with btop 1.4.8.
+Checked with btop 1.4.8 on Linux.
 
-1. Copy `btop/darkboard.theme` to `~/.config/btop/themes/`.
-2. Set `color_theme = "darkboard"` in `~/.config/btop/btop.conf`.
-3. If btop is running, press `Ctrl+R`. It reads the config again, so the theme also survives quitting.
+![btop showing the same data twice. On the left, the btop default uses green, yellow, red and blue. On the right, Darkboard is gray, and only the busy CPU is amber](docs/btop.en.png)
 
-CPU, processes, temperature and used memory stay gray up to 50% and turn amber toward their limit. Red is not used; [Limits](#limits) explains why.
+The CPU, temperature and memory values in the picture are made up.
+
+1. Copy the theme:
+
+   ```sh
+   git clone https://github.com/efg-technologies/darkboard-themes.git
+   mkdir -p ~/.config/btop/themes
+   cp darkboard-themes/btop/darkboard.theme ~/.config/btop/themes/
+   ```
+
+2. Choose it by changing this line in `~/.config/btop/btop.conf`. If the file does not exist yet, start btop once and quit with `q`.
+
+   ```
+   color_theme = "darkboard"
+   ```
+
+3. If btop is already running, press `Ctrl+R` to read the file again. Do this before you quit, or btop may write its old settings back. View changes that you have not saved, such as sorting, return to the values in the file.
+
+To go back, set `color_theme = "Default"` and press `Ctrl+R`.
+
+CPU, processes, temperature and used memory stay gray up to 50% and turn amber toward their limit. **Nothing turns red, not even a critical value**; [Limits](#limits) explains why.
 
 ## Install for Ghostty
 
@@ -148,7 +166,7 @@ Numbers are pink rather than another cool color. Moving them into the cool range
 - **VS Code:** file icons keep the colors of your icon theme, and extensions can bring their own colors.
 - **Orca:** agent states are fixed by the app in 1.4.329. Working is yellow, a question is orange and done is green. A theme cannot change them, or the editor's bracket colors.
 - **Terminals:** each program decides what red and yellow mean. `git status` prints ordinary changes in red, for example. Terminal red is a softer `#ce6867` for that reason.
-- **btop:** colors change gradually with the percentage, and a theme cannot set thresholds. Graphs are colored by row, so when a memory graph is two rows high, its top row takes the limit color as soon as more than half is used. The limit color is amber, so that ordinary values never look critical. This also means that a dangerous temperature or full memory does not turn red, so read the numbers too.
+- **btop:** colors change gradually with the percentage, and a theme cannot set thresholds. Graphs are colored by row, so when a memory graph is two rows high, its top row takes the limit color as soon as more than half is used. The limit color is amber, so that ordinary values never look critical. In a short terminal (40 to 46 rows in our test), 58% memory already shows an amber row. It also means that a dangerous temperature or full memory does not turn red, so read the numbers too.
 - **Diffs** keep the familiar green and red backgrounds. The two can look alike with some types of color vision, so read the `+` and `-` signs too.
 - Some code colors are also hard to tell apart with some types of color vision, such as keywords and types, or numbers and variables.
 - Terminal color 0 is a background color and cannot be read as text. Color 8 is a readable gray, so it looks bright in programs that use it as a background.
